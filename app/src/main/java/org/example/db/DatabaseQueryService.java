@@ -5,7 +5,6 @@ import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,43 +16,51 @@ import org.example.model.YoungestEldestWorker;
 
 public class DatabaseQueryService {
 
-    private static String loadSql(String resource) throws Exception {
-        try (InputStream is = DatabaseInitService.class
+    private static String loadSql(String resource) {
+        try (InputStream is = DatabaseQueryService.class
                 .getClassLoader()
                 .getResourceAsStream(resource)) {
-                
+
             if (is == null) {
                 throw new RuntimeException("SQL file not found: " + resource);
             }
             return new String(is.readAllBytes(), StandardCharsets.UTF_8);
+
+        } catch (Exception e) {
+            System.err.println("Error loading SQL file: " + resource);
+            throw new RuntimeException(e);
         }
     }
 
-    public List<LongestProject> findLongestProject() throws Exception {
-        String sql = loadSql("sql/find_longest_project.sql");
+    public List<LongestProject> findLongestProject() {
         List<LongestProject> list = new ArrayList<>();
+        String sql = loadSql("sql/find_longest_project.sql");
 
         try (Connection conn = Database.getInstance().getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            
+
             while (rs.next()) {
                 list.add(new LongestProject(
                         rs.getString("name"),
                         rs.getInt("month_count")
                 ));
             }
+
+        } catch (Exception e) {
+            System.err.println("Error executing findLongestProject");
+            e.printStackTrace();
         }
         return list;
     }
 
-    public List<MaxProjectCountClient> findMaxProjectsClient() throws Exception {
-        String sql = loadSql("sql/find_max_projects_client.sql");
+    public List<MaxProjectCountClient> findMaxProjectsClient() {
         List<MaxProjectCountClient> list = new ArrayList<>();
+        String sql = loadSql("sql/find_max_projects_client.sql");
 
         try (Connection conn = Database.getInstance().getConnection();
-             Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
                 list.add(new MaxProjectCountClient(
@@ -61,36 +68,44 @@ public class DatabaseQueryService {
                         rs.getInt("project_count")
                 ));
             }
+
+        } catch (Exception e) {
+            System.err.println("Error executing findMaxProjectsClient");
+            e.printStackTrace();
         }
         return list;
     }
 
-    public List<MaxSalaryWorker> findMaxSalaryWorker() throws Exception {
-        String sql = loadSql("sql/find_max_salary_worker.sql");
+    public List<MaxSalaryWorker> findMaxSalaryWorker() {
         List<MaxSalaryWorker> list = new ArrayList<>();
+        String sql = loadSql("sql/find_max_salary_worker.sql");
 
         try (Connection conn = Database.getInstance().getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            
+
             while (rs.next()) {
                 list.add(new MaxSalaryWorker(
                         rs.getString("name"),
                         rs.getInt("salary")
                 ));
             }
+
+        } catch (Exception e) {
+            System.err.println("Error executing findMaxSalaryWorker");
+            e.printStackTrace();
         }
         return list;
     }
 
-    public List<YoungestEldestWorker> findYoungestEldestWorkers() throws Exception {
-        String sql = loadSql("sql/find_youngest_eldest_workers.sql");
+    public List<YoungestEldestWorker> findYoungestEldestWorkers() {
         List<YoungestEldestWorker> list = new ArrayList<>();
+        String sql = loadSql("sql/find_youngest_eldest_workers.sql");
 
         try (Connection conn = Database.getInstance().getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            
+
             while (rs.next()) {
                 list.add(new YoungestEldestWorker(
                         rs.getString("type"),
@@ -98,24 +113,32 @@ public class DatabaseQueryService {
                         rs.getDate("birthday").toLocalDate()
                 ));
             }
+
+        } catch (Exception e) {
+            System.err.println("Error executing findYoungestEldestWorkers");
+            e.printStackTrace();
         }
         return list;
     }
 
-    public List<ProjectPrice> printProjectPrices() throws Exception {
-        String sql = loadSql("sql/print_project_prices.sql");
+    public List<ProjectPrice> printProjectPrices() {
         List<ProjectPrice> list = new ArrayList<>();
+        String sql = loadSql("sql/print_project_prices.sql");
 
         try (Connection conn = Database.getInstance().getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            
+
             while (rs.next()) {
                 list.add(new ProjectPrice(
                         rs.getString("name"),
                         rs.getInt("price")
                 ));
             }
+
+        } catch (Exception e) {
+            System.err.println("Error executing printProjectPrices");
+            e.printStackTrace();
         }
         return list;
     }
